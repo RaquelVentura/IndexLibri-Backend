@@ -25,7 +25,7 @@ docker compose up -d
 - API: http://localhost:8000/api
 - Postgres: `localhost:5433` (usuario `indexlibri`, clave `DOCKER_DB_PASSWORD`)
 
-Con una base nueva se crean las tablas, los roles, el administrador y libros de ejemplo.
+Con una base nueva se crean las tablas, los roles y el administrador. El catálogo empieza vacío.
 
 | Para | Comando |
 |---|---|
