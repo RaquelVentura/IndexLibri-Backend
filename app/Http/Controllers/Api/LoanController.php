@@ -27,7 +27,7 @@ class LoanController extends Controller
 
         $this->markOverdueLoans();
 
-        $loans = $query->orderByDesc('created_at')->paginate(15);
+        $loans = $query->orderByDesc('created_at')->orderByDesc('id')->paginate(15);
 
         return LoanResource::collection($loans);
     }

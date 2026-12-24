@@ -14,7 +14,7 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::with('role')->orderBy('name')->paginate(15);
+        $users = User::with('role')->orderBy('name')->orderBy('id')->paginate(15);
 
         return UserResource::collection($users);
     }

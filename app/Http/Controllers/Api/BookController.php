@@ -31,7 +31,7 @@ class BookController extends Controller
             $query->where('available_copies', '>', 0);
         }
 
-        $books = $query->orderBy('title')->paginate(15);
+        $books = $query->orderBy('title')->orderBy('id')->paginate(15);
 
         return BookResource::collection($books);
     }
