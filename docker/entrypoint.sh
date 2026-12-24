@@ -1,15 +1,17 @@
 #!/bin/sh
 set -e
 
-if [ ! -f .env ]; then
-  cp .env.example .env
-  php artisan key:generate --force
-fi
+[ -f .env ] || cp .env.example .env
 
 # Reinstala dependencias solo si cambió composer.lock
 if ! cmp -s composer.lock vendor/.lock; then
   composer install --no-interaction
   cp composer.lock vendor/.lock
+fi
+
+# Una copia nueva de .env.example llega sin APP_KEY
+if ! grep -q '^APP_KEY=[^[:space:]]' .env; then
+  php artisan key:generate --force
 fi
 
 php artisan migrate --force

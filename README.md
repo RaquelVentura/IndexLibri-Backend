@@ -2,13 +2,63 @@
 
 API REST para el sistema de gestión de préstamos de libros de la Biblioteca Ventura.
 
-## Requisitos
+## Arranque con Docker
+
+Requiere Docker Desktop encendido.
+
+1. Clona los dos repositorios en la misma carpeta, con estos nombres:
+
+```bash
+git clone https://github.com/RaquelVentura/IndexLibri-Backend.git indexlibri-backend
+git clone https://github.com/RaquelVentura/IndexLibri-Frontend.git indexlibri-frontend
+cd indexlibri-backend
+```
+
+2. Solo la primera vez: copia `.env.example` a `.env` y escribe una clave en `DOCKER_DB_PASSWORD`.
+3. Desde `indexlibri-backend`, levanta la base, la API y el front:
+
+```bash
+docker compose up -d
+```
+
+- Front: http://localhost:5173
+- API: http://localhost:8000/api
+- Postgres: `localhost:5433` (usuario `indexlibri`, clave `DOCKER_DB_PASSWORD`)
+
+Con una base nueva se crean las tablas, los roles, el administrador y libros de ejemplo.
+
+| Para | Comando |
+|---|---|
+| Apagar (conserva los datos) | `docker compose down` |
+| Ver mensajes y errores | `docker compose logs -f` |
+| Usar artisan | `docker compose exec backend php artisan ...` |
+| Respaldar la base | `docker compose exec db pg_dump -U indexlibri -f /tmp/r.sql indexlibri` y `docker compose cp db:/tmp/r.sql respaldo.sql` |
+
+**Cuidado:** `docker compose down -v` borra la base de datos.
+
+Si cambias `DOCKER_DB_PASSWORD` después del primer arranque, la base conserva la clave anterior.
+
+## Pruebas
+
+Usan una base aparte, `indexlibri_test`, que se vacía en cada ejecución. Créala una sola vez:
+
+```bash
+docker compose exec db createdb -U indexlibri indexlibri_test
+```
+
+```bash
+docker compose exec backend vendor/bin/phpunit
+```
+
+## Arranque sin Docker
+
+### Requisitos
 
 - PHP 8.2+
 - Composer
 - PostgreSQL 13+
 
-## Instalación
+### Instalación
 
 ```bash
 composer install
