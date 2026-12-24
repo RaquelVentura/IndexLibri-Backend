@@ -14,8 +14,8 @@ git clone https://github.com/RaquelVentura/IndexLibri-Frontend.git indexlibri-fr
 cd indexlibri-backend
 ```
 
-2. Solo la primera vez: copia `.env.example` a `.env` y escribe una clave en `DOCKER_DB_PASSWORD` y otra en `ADMIN_PASSWORD` (mínimo 8 caracteres).
-3. Desde `indexlibri-backend`, levanta la base, la API y el front:
+2. Solo la primera vez: copia `.env.example` a `.env` y escribe una clave en `DOCKER_DB_PASSWORD`, otra en `ADMIN_PASSWORD` y otra en `DOCKER_MINIO_PASSWORD` (las dos últimas, mínimo 8 caracteres).
+3. Desde `indexlibri-backend`, levanta la base, MinIO, la API y el front:
 
 ```bash
 docker compose up -d
@@ -24,6 +24,7 @@ docker compose up -d
 - Front: http://localhost:5173
 - API: http://localhost:8000/api
 - Postgres: `localhost:5433` (usuario `indexlibri`, clave `DOCKER_DB_PASSWORD`)
+- Portadas (consola de MinIO): http://localhost:9101 (usuario `indexlibri`, clave `DOCKER_MINIO_PASSWORD`)
 
 Con una base nueva se crean las tablas, los roles y el administrador. El catálogo empieza vacío.
 
@@ -32,9 +33,12 @@ Con una base nueva se crean las tablas, los roles y el administrador. El catálo
 | Apagar (conserva los datos) | `docker compose down` |
 | Ver mensajes y errores | `docker compose logs -f` |
 | Usar artisan | `docker compose exec backend php artisan ...` |
+| Copiar las portadas a `portadas/` | `docker compose cp minio:/data portadas` |
 | Respaldar la base | `docker compose exec db pg_dump -U indexlibri -f /tmp/r.sql indexlibri` y `docker compose cp db:/tmp/r.sql respaldo.sql` |
 
-**Cuidado:** `docker compose down -v` borra la base de datos.
+**Cuidado:** `docker compose down -v` borra la base de datos y las portadas.
+
+Si actualizas una copia anterior, agrega `DOCKER_MINIO_PASSWORD` a tu `.env` y usa `docker compose up -d --build`.
 
 Si cambias `DOCKER_DB_PASSWORD` después del primer arranque, la base conserva la clave anterior.
 
@@ -76,6 +80,8 @@ php artisan serve
 
 Esto crea el usuario administrador con el `ADMIN_EMAIL` y la `ADMIN_PASSWORD` de tu `.env`. Solo se usan al crearlo: cambiarlos después no modifica la cuenta.
 
+Sin MinIO la app funciona, pero no se pueden subir portadas. Para usar uno propio, define `MINIO_ENDPOINT`, `MINIO_PUBLIC_URL`, `MINIO_USER` y `MINIO_PASSWORD` en `.env` y ejecuta `php artisan covers:prepare`.
+
 ## Autenticación
 
 La API usa Laravel Sanctum con tokens tipo Bearer (no cookies). El flujo es:
@@ -91,5 +97,10 @@ La API usa Laravel Sanctum con tokens tipo Bearer (no cookies). El flujo es:
 - `cliente`: consulta libros y solicita/consulta sus propios préstamos.
 
 ## Endpoints principales
+
+- `GET /api/books`: acepta `search`, `category_id`, `only_available`, `sort=recientes` y `per_page` (hasta 60).
+- `POST` y `DELETE /api/books/{id}/portada`: sube (campo `cover`; JPG, PNG o WebP de hasta 5 MB) o quita la portada.
+- `GET /api/sugerencias`: 4 libros disponibles según las categorías que la persona visita o pide; al azar si aún no hay actividad.
+- `POST /api/categories/{id}/visita`: suma una visita. Solo se guarda un conteo por categoría.
 
 Ver `documentacion-tecnica.md` (o el Google Doc) para el detalle completo de cada endpoint, controlador, modelo y regla de negocio.

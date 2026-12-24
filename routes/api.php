@@ -3,7 +3,9 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CoverController;
 use App\Http\Controllers\Api\LoanController;
+use App\Http\Controllers\Api\SuggestionController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +19,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/books/{book}', [BookController::class, 'show']);
     Route::get('/categories', [CategoryController::class, 'index']);
 
+    Route::post('/categories/{category}/visita', [SuggestionController::class, 'visit']);
+    Route::get('/sugerencias', [SuggestionController::class, 'index']);
+
     Route::get('/loans', [LoanController::class, 'index']);
     Route::post('/loans', [LoanController::class, 'store']);
 
@@ -24,6 +29,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/books', [BookController::class, 'store']);
         Route::put('/books/{book}', [BookController::class, 'update']);
         Route::delete('/books/{book}', [BookController::class, 'destroy']);
+
+        Route::post('/books/{book}/portada', [CoverController::class, 'store']);
+        Route::delete('/books/{book}/portada', [CoverController::class, 'destroy']);
 
         Route::post('/categories', [CategoryController::class, 'store']);
         Route::put('/categories/{category}', [CategoryController::class, 'update']);

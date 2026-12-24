@@ -16,6 +16,9 @@ class Loan extends Model
     public const ATRASADO = 'atrasado';
     public const CANCELADO = 'cancelado';
 
+    // Ocupan un ejemplar
+    public const ACTIVE = [self::SOLICITADO, self::PRESTADO, self::ATRASADO];
+
     protected $fillable = [
         'book_id',
         'user_id',

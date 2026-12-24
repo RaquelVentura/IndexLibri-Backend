@@ -16,6 +16,9 @@ fi
 
 php artisan migrate --force
 
+# Sin MinIO la app funciona igual, pero sin portadas
+php artisan covers:prepare || true
+
 # Siembra solo una base nueva, para no recrear datos borrados
 users=$(php -r '$p = new PDO("pgsql:host=".getenv("DB_HOST").";port=".getenv("DB_PORT").";dbname=".getenv("DB_DATABASE"), getenv("DB_USERNAME"), getenv("DB_PASSWORD")); echo $p->query("select count(*) from users")->fetchColumn();')
 if [ "$users" = "0" ]; then

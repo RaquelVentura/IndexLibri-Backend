@@ -19,6 +19,7 @@ class LoanResource extends JsonResource
                 'id' => $this->book?->id,
                 'title' => $this->book?->title,
                 'author' => $this->book?->author,
+                'cover_url' => $this->book?->coverUrl(),
             ],
             'user' => [
                 'id' => $this->user?->id,

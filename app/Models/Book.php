@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Book extends Model
 {
@@ -40,6 +41,36 @@ class Book extends Model
     public function loans(): HasMany
     {
         return $this->hasMany(Loan::class);
+    }
+
+    public function coverUrl(): ?string
+    {
+        return $this->cover_path ? Storage::disk('covers')->url($this->cover_path) : null;
+    }
+
+    public function replaceCover(?string $path): void
+    {
+        $previous = $this->cover_path;
+        $this->forceFill(['cover_path' => $path])->save();
+
+        if ($previous) {
+            $this->deleteCoverFile($previous);
+        }
+    }
+
+    private function deleteCoverFile(string $path): void
+    {
+        // Si MinIO falla solo queda un archivo sin usar
+        rescue(fn () => Storage::disk('covers')->delete($path));
+    }
+
+    protected static function booted(): void
+    {
+        static::deleted(function (Book $book) {
+            if ($book->cover_path) {
+                $book->deleteCoverFile($book->cover_path);
+            }
+        });
     }
 
     public function isAvailable(): bool

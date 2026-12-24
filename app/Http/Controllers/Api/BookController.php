@@ -13,6 +13,11 @@ class BookController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate([
+            'category_id' => ['nullable', 'integer'],
+            'per_page' => ['nullable', 'integer', 'between:1,60'],
+        ]);
+
         $query = Book::with('category');
 
         if ($search = $request->query('search')) {
@@ -31,7 +36,11 @@ class BookController extends Controller
             $query->where('available_copies', '>', 0);
         }
 
-        $books = $query->orderBy('title')->orderBy('id')->paginate(15);
+        if ($request->query('sort') === 'recientes') {
+            $query->orderByDesc('created_at');
+        }
+
+        $books = $query->orderBy('title')->orderBy('id')->paginate($request->integer('per_page', 15));
 
         return BookResource::collection($books);
     }
@@ -68,6 +77,12 @@ class BookController extends Controller
 
     public function destroy(Book $book)
     {
+        if ($book->loans()->exists()) {
+            return response()->json([
+                'message' => 'No se puede eliminar: el libro tiene préstamos registrados.',
+            ], 409);
+        }
+
         $book->delete();
 
         return response()->json(['message' => 'Libro eliminado.']);

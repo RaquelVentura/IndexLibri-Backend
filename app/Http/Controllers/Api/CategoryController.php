@@ -10,7 +10,7 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        return response()->json(Category::orderBy('name')->get());
+        return response()->json(Category::withCount('books')->orderBy('name')->get());
     }
 
     public function store(Request $request)

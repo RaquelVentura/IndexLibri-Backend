@@ -20,12 +20,29 @@ services:
       timeout: 3s
       retries: 20
 
+  # Portadas de los libros
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: indexlibri
+      MINIO_ROOT_PASSWORD: ${DOCKER_MINIO_PASSWORD:?Define DOCKER_MINIO_PASSWORD en .env, de 8 caracteres o más}
+    ports:
+      # 9100 y 9101 para no chocar con otros MinIO, que suelen usar 9000 y 9001
+      - "127.0.0.1:9100:9000"
+      - "127.0.0.1:9101:9001"
+    volumes:
+      - portadas:/data
+
   backend:
     build: .
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
+      minio:
+        condition: service_started
     environment:
       # Estas variables tienen prioridad sobre .env
       APP_URL: http://localhost:8000
@@ -36,6 +53,10 @@ services:
       DB_DATABASE: indexlibri
       DB_USERNAME: indexlibri
       DB_PASSWORD: ${DOCKER_DB_PASSWORD}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_PUBLIC_URL: http://localhost:9100
+      MINIO_USER: indexlibri
+      MINIO_PASSWORD: ${DOCKER_MINIO_PASSWORD}
       PHP_CLI_SERVER_WORKERS: 4
     ports:
       - "127.0.0.1:8000:8000"
@@ -67,5 +88,6 @@ services:
 
 volumes:
   pgdata:
+  portadas:
   vendor:
   node_modules:

@@ -20,6 +20,7 @@ class BookResource extends JsonResource
             'available_copies' => $this->available_copies,
             'is_available' => $this->isAvailable(),
             'description' => $this->description,
+            'cover_url' => $this->coverUrl(),
             'category' => [
                 'id' => $this->category?->id,
                 'name' => $this->category?->name,

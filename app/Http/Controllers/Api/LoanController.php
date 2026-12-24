@@ -21,8 +21,10 @@ class LoanController extends Controller
 
         if ($user->isCliente()) {
             $query->where('user_id', $user->id);
-        } elseif ($status = $request->query('status')) {
-            $query->where('status', $status);
+        }
+
+        if ($status = $request->query('status')) {
+            $query->whereIn('status', explode(',', $status));
         }
 
         $this->markOverdueLoans();
@@ -44,7 +46,7 @@ class LoanController extends Controller
             $targetUser = User::lockForUpdate()->findOrFail($targetUserId);
 
             $activeLoans = Loan::where('user_id', $targetUser->id)
-                ->whereIn('status', [Loan::SOLICITADO, Loan::PRESTADO, Loan::ATRASADO])
+                ->whereIn('status', Loan::ACTIVE)
                 ->count();
 
             $maxActive = (int) config('app.loan_max_active_per_user', env('LOAN_MAX_ACTIVE_PER_USER', 3));
