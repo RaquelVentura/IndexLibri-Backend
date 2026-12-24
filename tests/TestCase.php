@@ -31,7 +31,7 @@ abstract class TestCase extends BaseTestCase
             'role_id' => Role::firstOrCreate(['name' => $role])->id,
             'name' => 'Usuario de prueba',
             'email' => uniqid().'@example.com',
-            'password' => 'password123',
+            'password' => 'solo-para-pruebas',
             'active' => true,
         ]);
     }

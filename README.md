@@ -14,7 +14,7 @@ git clone https://github.com/RaquelVentura/IndexLibri-Frontend.git indexlibri-fr
 cd indexlibri-backend
 ```
 
-2. Solo la primera vez: copia `.env.example` a `.env` y escribe una clave en `DOCKER_DB_PASSWORD`.
+2. Solo la primera vez: copia `.env.example` a `.env` y escribe una clave en `DOCKER_DB_PASSWORD` y otra en `ADMIN_PASSWORD` (mínimo 8 caracteres).
 3. Desde `indexlibri-backend`, levanta la base, la API y el front:
 
 ```bash
@@ -66,7 +66,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Configura las variables `DB_*` de `.env` con los datos de tu PostgreSQL.
+Configura las variables `DB_*` de `.env` con los datos de tu PostgreSQL y escribe una contraseña en `ADMIN_PASSWORD` (mínimo 8 caracteres).
 
 ```bash
 php artisan migrate
@@ -74,10 +74,7 @@ php artisan db:seed
 php artisan serve
 ```
 
-Esto crea un usuario administrador de prueba:
-
-- Email: `admin@indexlibri.test`
-- Password: `password123`
+Esto crea el usuario administrador con el `ADMIN_EMAIL` y la `ADMIN_PASSWORD` de tu `.env`. Solo se usan al crearlo: cambiarlos después no modifica la cuenta.
 
 ## Autenticación
 
