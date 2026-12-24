@@ -17,6 +17,8 @@ class SuggestionController extends Controller
 {
     private const AMOUNT = 4;
 
+    private const WELCOME_AMOUNT = 2;
+
     // Pedir un libro dice más del gusto que mirar una categoría
     private const LOAN_WEIGHT = 3;
 
@@ -45,6 +47,21 @@ class SuggestionController extends Controller
         }
 
         return BookResource::collection($books->values())->additional(['personalized' => $personalized]);
+    }
+
+    // Es pública, para la pantalla de ingreso: solo entrega lo que se ve en una portada
+    public function welcome()
+    {
+        $books = Book::inRandomOrder()->limit(self::WELCOME_AMOUNT)->get();
+
+        return response()->json([
+            'data' => $books->map(fn (Book $book) => [
+                'id' => $book->id,
+                'title' => $book->title,
+                'author' => $book->author,
+                'cover_url' => $book->coverUrl(),
+            ]),
+        ]);
     }
 
     public function visit(Request $request, Category $category)

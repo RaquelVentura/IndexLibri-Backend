@@ -85,6 +85,20 @@ class SuggestionTest extends TestCase
         $this->assertCount(4, array_unique($ids));
     }
 
+    public function test_el_ingreso_muestra_libros_distintos_sin_iniciar_sesion(): void
+    {
+        $this->app['auth']->forgetGuards();
+        $this->booksIn('Cuento', 30);
+
+        $this->getJson('/api/sugerencias')->assertUnauthorized();
+        $books = $this->getJson('/api/libros-de-bienvenida')->assertOk()->assertJsonCount(2, 'data')->json('data');
+        $this->assertSame(['id', 'title', 'author', 'cover_url'], array_keys($books[0]));
+
+        $seen = collect(range(1, 10))
+            ->flatMap(fn () => $this->getJson('/api/libros-de-bienvenida')->json('data.*.id'));
+        $this->assertGreaterThan(2, $seen->unique()->count());
+    }
+
     public function test_las_visitas_de_otra_persona_no_cuentan(): void
     {
         $poetry = $this->booksIn('Poesía', 5);

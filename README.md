@@ -100,6 +100,7 @@ La API usa Laravel Sanctum con tokens tipo Bearer (no cookies). El flujo es:
 
 - `GET /api/books`: acepta `search`, `category_id`, `only_available`, `sort=recientes` y `per_page` (hasta 60).
 - `POST` y `DELETE /api/books/{id}/portada`: sube (campo `cover`; JPG, PNG o WebP de hasta 5 MB) o quita la portada.
+- `GET /api/libros-de-bienvenida`: 2 libros al azar para la pantalla de ingreso. No pide sesión y solo entrega título, autor y portada.
 - `GET /api/sugerencias`: 4 libros disponibles según las categorías que la persona visita o pide; al azar si aún no hay actividad.
 - `POST /api/categories/{id}/visita`: suma una visita. Solo se guarda un conteo por categoría.
 
