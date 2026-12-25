@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\BookController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CoverController;
 use App\Http\Controllers\Api\LoanController;
+use App\Http\Controllers\Api\ReaderController;
 use App\Http\Controllers\Api\SuggestionController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
 
         Route::get('/clientes', [UserController::class, 'clients']);
+        Route::get('/clientes/{user}/historial', [ReaderController::class, 'show']);
+        Route::put('/clientes/{user}/historial', [ReaderController::class, 'update']);
+
+        Route::get('/books/{book}/ultimo-estado', [LoanController::class, 'lastCondition']);
 
         Route::post('/loans/{loan}/devolver', [LoanController::class, 'returnLoan']);
         Route::post('/loans/{loan}/aprobar', [LoanController::class, 'approve']);

@@ -10,6 +10,7 @@ use App\Models\Loan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class LoanController extends Controller
@@ -44,6 +45,7 @@ class LoanController extends Controller
         // Los bloqueos ponen en fila los pedidos simultáneos del mismo usuario o libro.
         $loan = DB::transaction(function () use ($authUser, $data, $targetUserId) {
             $targetUser = User::lockForUpdate()->findOrFail($targetUserId);
+            $this->ensureCanBorrow($targetUser, $authUser);
 
             $activeLoans = Loan::where('user_id', $targetUser->id)
                 ->whereIn('status', Loan::ACTIVE)
@@ -75,6 +77,8 @@ class LoanController extends Controller
                 'loan_date' => now()->toDateString(),
                 'due_date' => now()->addDays($loanDays)->toDateString(),
                 'status' => $isSelfRequest ? Loan::SOLICITADO : Loan::PRESTADO,
+                'condition_out' => $data['condition'] ?? null,
+                'condition_out_notes' => $data['condition_notes'] ?? null,
             ]);
 
             $book->decrementAvailability();
@@ -93,6 +97,9 @@ class LoanController extends Controller
             ]);
         }
 
+        $review = $this->validateCondition($request);
+        $this->ensureCanBorrow($loan->user, $request->user());
+
         $loanDays = (int) env('LOAN_DEFAULT_DAYS', 14);
 
         $loan->update([
@@ -100,6 +107,8 @@ class LoanController extends Controller
             'processed_by' => $request->user()->id,
             'loan_date' => now()->toDateString(),
             'due_date' => now()->addDays($loanDays)->toDateString(),
+            'condition_out' => $review['condition'],
+            'condition_out_notes' => $review['condition_notes'] ?? null,
         ]);
 
         return new LoanResource($loan->load(['book', 'user', 'processedBy']));
@@ -131,11 +140,53 @@ class LoanController extends Controller
             ]);
         }
 
-        $loan->markAsReturned();
+        $review = $this->validateCondition($request, ['damaged' => ['required', 'boolean']]);
+
+        $loan->markAsReturned([
+            'condition_in' => $review['condition'],
+            'condition_in_notes' => $review['condition_notes'] ?? null,
+            'damaged' => $review['damaged'],
+        ]);
         $loan->processed_by = $request->user()->id;
         $loan->save();
 
         return new LoanResource($loan->load(['book', 'user', 'processedBy']));
+    }
+
+    // Con varios ejemplares no se sabe cuál es cuál, así que no se sugiere nada
+    public function lastCondition(Book $book)
+    {
+        $last = $book->total_copies === 1
+            ? $book->loans()->whereNotNull('condition_in')->orderByDesc('return_date')->orderByDesc('id')->first()
+            : null;
+
+        return response()->json([
+            'condition' => $last?->condition_in,
+            'condition_notes' => $last?->condition_in_notes,
+        ]);
+    }
+
+    private function validateCondition(Request $request, array $extra = []): array
+    {
+        return $request->validate([
+            'condition' => ['required', Rule::in(Loan::CONDITIONS)],
+            'condition_notes' => ['nullable', 'string', 'max:500'],
+            ...$extra,
+        ]);
+    }
+
+    private function ensureCanBorrow(User $reader, User $viewer): void
+    {
+        if ($reader->lending_block_reason === null) {
+            return;
+        }
+
+        // Al lector no se le muestra el motivo
+        throw ValidationException::withMessages([
+            'user_id' => [$viewer->isCliente()
+                ? 'Por ahora no puedes pedir préstamos. Habla con la biblioteca.'
+                : "{$reader->name} está en «No prestar por ahora». Quítale la marca en su historial para prestarle."],
+        ]);
     }
 
     private function markOverdueLoans(): void

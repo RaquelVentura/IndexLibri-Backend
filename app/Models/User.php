@@ -20,6 +20,8 @@ class User extends Authenticatable
         'phone',
         'password',
         'active',
+        'notes',
+        'lending_block_reason',
     ];
 
     protected $hidden = [

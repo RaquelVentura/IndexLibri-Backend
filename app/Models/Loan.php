@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,9 @@ class Loan extends Model
     // Ocupan un ejemplar
     public const ACTIVE = [self::SOLICITADO, self::PRESTADO, self::ATRASADO];
 
+    // Estado físico del libro al salir y al volver
+    public const CONDITIONS = ['como_nuevo', 'bueno', 'desgastado', 'rayado', 'roto'];
+
     protected $fillable = [
         'book_id',
         'user_id',
@@ -27,6 +31,11 @@ class Loan extends Model
         'due_date',
         'return_date',
         'status',
+        'condition_out',
+        'condition_out_notes',
+        'condition_in',
+        'condition_in_notes',
+        'damaged',
     ];
 
     protected function casts(): array
@@ -35,6 +44,7 @@ class Loan extends Model
             'loan_date' => 'date',
             'due_date' => 'date',
             'return_date' => 'date',
+            'damaged' => 'boolean',
         ];
     }
 
@@ -58,9 +68,22 @@ class Loan extends Model
         return $this->status === self::PRESTADO && $this->due_date->isPast();
     }
 
-    public function markAsReturned(): void
+    // Entregados después de la fecha límite, o todavía sin entregar
+    public function scopeLate(Builder $query): void
+    {
+        $query->where(fn (Builder $late) => $late
+            ->where(fn (Builder $returned) => $returned
+                ->where('status', self::DEVUELTO)
+                ->whereColumn('return_date', '>', 'due_date'))
+            ->orWhere(fn (Builder $open) => $open
+                ->whereIn('status', [self::PRESTADO, self::ATRASADO])
+                ->whereDate('due_date', '<', now()->toDateString())));
+    }
+
+    public function markAsReturned(array $review): void
     {
         $this->update([
+            ...$review,
             'status' => self::DEVUELTO,
             'return_date' => now()->toDateString(),
         ]);

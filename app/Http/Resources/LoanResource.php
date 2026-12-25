@@ -28,6 +28,14 @@ class LoanResource extends JsonResource
             ],
             'processed_by' => $this->processedBy?->name,
             'created_at' => $this->created_at,
+            // Solo lo ve el personal
+            $this->mergeWhen($request->user()?->isCliente() === false, fn () => [
+                'condition_out' => $this->condition_out,
+                'condition_out_notes' => $this->condition_out_notes,
+                'condition_in' => $this->condition_in,
+                'condition_in_notes' => $this->condition_in_notes,
+                'damaged' => (bool) $this->damaged,
+            ]),
         ];
     }
 }

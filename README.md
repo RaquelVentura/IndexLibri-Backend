@@ -103,5 +103,9 @@ La API usa Laravel Sanctum con tokens tipo Bearer (no cookies). El flujo es:
 - `GET /api/libros-de-bienvenida`: 2 libros al azar para la pantalla de ingreso. No pide sesión y solo entrega título, autor y portada.
 - `GET /api/sugerencias`: 4 libros disponibles según las categorías que la persona visita o pide; al azar si aún no hay actividad.
 - `POST /api/categories/{id}/visita`: suma una visita. Solo se guarda un conteo por categoría.
+- `POST /api/loans` (personal) y `POST /api/loans/{id}/aprobar`: piden `condition`, el estado en que se entrega el libro (`como_nuevo`, `bueno`, `desgastado`, `rayado` o `roto`), y aceptan `condition_notes`.
+- `POST /api/loans/{id}/devolver`: pide `condition` y `damaged` (si se dañó en ese préstamo), y acepta `condition_notes`.
+- `GET /api/books/{id}/ultimo-estado`: cómo volvió el libro la última vez.
+- `GET` y `PUT /api/clientes/{id}/historial`: cómo cuida los libros un lector, notas y `lending_block_reason`. Con un motivo escrito no se le presta. Solo lo ve el personal.
 
 Ver `documentacion-tecnica.md` (o el Google Doc) para el detalle completo de cada endpoint, controlador, modelo y regla de negocio.

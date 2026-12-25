@@ -16,6 +16,11 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'active' => $this->active,
             'role' => $this->role?->name,
+            // Solo lo ve el personal
+            'lending_blocked' => $this->when(
+                $request->user()?->isCliente() === false,
+                fn () => $this->lending_block_reason !== null
+            ),
             'created_at' => $this->created_at,
         ];
     }
